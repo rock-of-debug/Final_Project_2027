@@ -10,6 +10,8 @@
 import pygame
 import pygame_gui
 
+from src.minigame_framework import MinigameFramework, Minigame
+
 
 pygame.init()
 
@@ -49,7 +51,7 @@ class Game:
 
 game = Game()
 game.run()
-game.__del__()
+del game
 
 print("Program Finished")
 pygame.quit()

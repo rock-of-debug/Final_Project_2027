@@ -28,13 +28,18 @@ class Minigame:
 
     """
 
-    def __init__(self, canvas_size): 
-        self.canvas_size = canvas_size
+    def __init__(self): 
+        pass
         
     def update(self, dt):
+        """ Will update as meany times as it wants per frame. """
         pass
 
     def draw(self, surface: pygame.Surface):
+        """ Gives the program the entire screen surface. """
+        pass
+
+    def event(self, event_data: pygame.event.Event):
         pass
 
     def open(self):

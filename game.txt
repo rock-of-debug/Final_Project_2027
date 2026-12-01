@@ -1,0 +1,14 @@
+
+Idea:
+    Side scroller 2d platformer
+    Simple "endless" mechanic where jumping is required and gaps are created between spacing in the map.
+
+    Game is speed based, you must run and maintaining the speed until you lose.
+    As the game progresses the minimum speed is increased and requires the player to make more percise movements to stay alive.
+
+Explaination:
+    Score indicator which shows the distance travelled by subtracting x value of player
+    Player must maintain a certain speed indicated using a GUI that increases at distance levels ex(100m = 50 m/s, 500m = 100 m/s), staying at below the minimum speed for 3 secs will kill the player
+
+    Momentum movement system, while a movement key is held, the player increases in speed gradually, player keeps momentum of movement even if key is let go of, momentum can be slowed by hazards and stopped by hitting obstacles
+    Jumping will slightly slow momentum through gravity and to prevent the player from flying way past where they wanted.

@@ -13,8 +13,8 @@
 """
 
 import pygame
-from src.minigame_framework import Minigame, make_font, draw_text
-from src.minigame_framework import WHITE, RED, GRAY, SCREEN_WIDTH, SCREEN_HEIGHT
+from minigame_framework import Minigame, make_font, draw_text
+from minigame_framework import WHITE, RED, GRAY, SCREEN_WIDTH, SCREEN_HEIGHT
 
 BOX_SIZE = 50
 

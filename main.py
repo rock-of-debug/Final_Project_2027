@@ -16,7 +16,7 @@ class Game:
     def __init__(self):
         self.size=(800,600)
         self.screen = pygame.display.set_mode(self.size)
-        pygame.display.set_caption("Rhythm")
+        pygame.display.set_caption("Elijah Poster")
 
         self.font = pygame.Font()
         self.clock = pygame.time.Clock()
@@ -43,7 +43,7 @@ class Game:
 
     def draw(self, dt):
         self.screen.fill((255,255,255))
-        
+
         pygame.display.flip()
 
 

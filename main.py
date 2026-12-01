@@ -10,15 +10,7 @@
 import pygame
 import pygame_gui
 
-from src.minigame_framework import MinigameManager, Minigame
-
-from src.minigames.keyboard_warrior import KeyboardWarrior
-
 pygame.init()
-
-Minigames = [
-    KeyboardWarrior
-]
 
 class Game: 
     def __init__(self):
@@ -30,10 +22,6 @@ class Game:
         self.clock = pygame.time.Clock()
         self.fps = 60
         self.running = True
-
-        self.minigame_manager = MinigameManager()
-        self.minigame_manager.add_minigame(Minigames[0]())
-        self.minigame_manager.start()
 
     def run(self):
         while self.running:
@@ -48,15 +36,14 @@ class Game:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
-            self.minigame_manager.event(event)
 
 
     def update(self, dt):
-        self.minigame_manager.update(dt)
+        pass
 
     def draw(self, dt):
         self.screen.fill((255,255,255))
-        self.minigame_manager.draw(self.screen)
+        
         pygame.display.flip()
 
 

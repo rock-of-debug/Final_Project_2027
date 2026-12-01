@@ -1,8 +1,0 @@
-The framework for the minigame
-    -limited time quick game that gives you a score if you succeed and punishes you if you lose
-
-    -The minigame speeds up and scales with the difficulty and BPM
-
-    -each minigame has a score counter, if the score is below the minimum value, the player fails, if the score is within the values, the user wins and passes, if the score exceeds the maximum value, the player gets extra score turned into money and difficulty increases
-
-    -If the user passes, a win screen is shown, if the user passes, a loss screen is shown, losing results in the loss of a life.

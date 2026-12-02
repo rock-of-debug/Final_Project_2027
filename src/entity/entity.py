@@ -15,3 +15,15 @@ class Entity(pygame.sprite.Sprite):
 
         self.rect = rect
         self.image = image
+
+        # Exact (float) position; rect is the rounded version used for collisions/drawing
+        self.pos = [float(rect.x), float(rect.y)]
+        self.vel = [0.0, 0.0]
+        self.on_ground = False
+
+    def sync_rect(self):
+        self.rect.x = round(self.pos[0])
+        self.rect.y = round(self.pos[1])
+
+    def apply_hazard(self, dt):
+        pass

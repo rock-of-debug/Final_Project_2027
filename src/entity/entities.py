@@ -14,8 +14,8 @@ class EntityManager:
         self.entity_group = pygame.sprite.Group()
         self.gravity = s.GRAVITY
 
-    def update(self, level_map, dt):
-        collision_group = level_map.objects
+    def update(self, collisions, dt):
+        collision_group = collisions
 
         for entity in self.entity_group.sprites():
             # Input / momentum first, so it uses last frame's on_ground
@@ -63,9 +63,7 @@ class EntityManager:
                     entity.vel[1] = 0
                     entity.pos[1] = entity.rect.y
 
-            # ---- Hazards ----
-            if any(entity.rect.colliderect(h.rect) for h in level_map.hazards):
-                entity.apply_hazard(dt)
+
 
     def draw(self, surface, camera_x):
         for entity in self.entity_group:

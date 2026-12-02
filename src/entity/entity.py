@@ -10,11 +10,12 @@ import pygame
 class Entity(pygame.sprite.Sprite):
     velocity_margin = 0.2
 
-    def __init__(self, rect, image):
+    def __init__(self, rect, image, health):
         super().__init__()
 
         self.rect = rect
         self.image = image
+        self.health = health
 
         # Exact (float) position; rect is the rounded version used for collisions/drawing
         self.pos = [float(rect.x), float(rect.y)]

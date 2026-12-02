@@ -13,6 +13,8 @@ import pygame_gui
 from src.entity import EntityManager, Player
 from src.map import Map, MapObject
 
+from src import settings as s
+
 pygame.init()
 
 PIXEL_ART_SCALE = 2
@@ -30,12 +32,18 @@ class Game:
         self.fps = 60
         self.running = True
 
-        self.entity_manager = EntityManager()
 
-        self.entity_manager.entity_group.add(Player(50, 50, 24, 48, pygame.image.load("assets/images/player.png")))
+        self.game_lost = False
+
+        self.camera_x = 0
+        self.player = Player(50, 50, 24, 48, pygame.image.load("assets/images/player.png"))
+
+        self.entity_manager = EntityManager()
+        self.entity_manager.entity_group.add(self.player)
 
         self.map = Map()
-        self.map.objects.add(MapObject(pygame.Rect(0, 200, 96, 64), pygame.image.load("assets/images/grass.png")))
+
+        self.font = pygame.Font()
 
     def run(self):
         while self.running:
@@ -53,15 +61,60 @@ class Game:
 
 
     def update(self, dt):
+        if self.player.health <= 0:
+            self.game_lost = True
+            self.map.update(self.camera_x, dt)
+
+            
+            for button in pygame.mouse.get_pressed():
+                if button: pygame.event.post(pygame.Event(pygame.QUIT))
+
+            return
+        else:
+            # Camera
+            self.camera_x = pygame.math.clamp(pygame.math.lerp(self.camera_x + self.player.vel[0] / 10, self.player.rect.x, s.CAMERA_LERP_SPEED), self.player.rect.x - (self.size[0]//PIXEL_ART_SCALE/2) - 50, self.player.rect.x - self.size[0]//PIXEL_ART_SCALE/2 + 50)
+
+        self.map.update(self.camera_x, dt)
         self.entity_manager.update(self.map.objects, dt)
+
+        if self.player.rect.y > self.size[1] // PIXEL_ART_SCALE:
+            self.player.vel[1] = -s.JUMP_SPEED * 1.75
+            self.player.health -= s.PLAYER_DAMAGE
 
 
     def draw(self):
         self.screen.fill((255,255,255))
-        self.map.draw(self.screen)
-        self.entity_manager.draw(self.screen)
+        self.map.draw(self.screen, self.camera_x)
+        self.entity_manager.draw(self.screen, self.camera_x)
+
 
         self.surface.blit(pygame.transform.scale(self.screen, self.surface.get_size()), [0, 0])
+
+        if not self.game_lost:
+            health_text = self.font.render("Health: " + str(self.player.health), True, (0, 0, 0))
+            distance_text = self.font.render("Distance: " + str(self.player.rect.x * s.PIXELS_PER_METER) + "m", True, (0, 0, 0))
+            player_speed_text = self.font.render("Speed: " + str(int(self.player.vel[0] * s.PIXELS_PER_METER)) + "m/s", True, (0, 0, 0))
+            player_max_speed_text = self.font.render("Max Speed: " + str(int(self.player.max_speed * s.PIXELS_PER_METER)) + "m/s", True, (0, 0, 0))
+            self.surface.blit(health_text, [15, 25])
+            self.surface.blit(distance_text, [15, 50])
+            self.surface.blit(player_speed_text, [15, 75])
+            self.surface.blit(player_max_speed_text, [15, 100])
+        else:
+            grey_background = pygame.Surface(self.size, pygame.SRCALPHA)
+            grey_background.convert_alpha()
+            grey_background.fill((0, 0, 0, 200))
+            self.surface.blit(grey_background, [0, 0])
+
+            high_score = self.player.rect.x * s.PIXELS_PER_METER
+            high_score_text = self.font.render("High Score: " + str(high_score) + "m", True, (255, 255, 255))
+            
+            condition_text = self.font.render("You Lost" if high_score < 5000 else "You Won!", True, (255, 255, 255))
+            continue_text = self.font.render("To Continue Press Any Mouse Button", True, (255, 255, 255))
+
+            self.surface.blit(condition_text, [200, 200])
+            self.surface.blit(high_score_text, [200, 250])
+            self.surface.blit(continue_text, [200, 300])
+
         pygame.display.flip()
 
 

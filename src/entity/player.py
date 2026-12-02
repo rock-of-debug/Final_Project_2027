@@ -13,7 +13,7 @@ from src import settings as s
 
 class Player(Entity):
     def __init__(self, x, y, w, h, image):
-        super().__init__(pygame.Rect(x, y, w, h), image)
+        super().__init__(pygame.Rect(x, y, w, h), image, s.PLAYER_HEALTH)
         self.accel = s.PLAYER_ACCEL * s.PIXELS_PER_METER          # px/s^2
         self.max_speed = s.PLAYER_MAX_SPEED * s.PIXELS_PER_METER  # px/s
 
@@ -23,6 +23,8 @@ class Player(Entity):
         return self.vel[0] / s.PIXELS_PER_METER
 
     def update(self, dt):
+        if self.health <= 0: return
+
         keys = pygame.key.get_pressed()
         right = keys[pygame.K_RIGHT] or keys[pygame.K_d]
         left = keys[pygame.K_LEFT] or keys[pygame.K_a]

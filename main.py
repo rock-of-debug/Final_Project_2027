@@ -8,7 +8,6 @@
 """
 
 import pygame
-import pygame_gui
 
 from src.entity import EntityManager, Player # Elijah
 from src.map import Map, MapObject # Owen

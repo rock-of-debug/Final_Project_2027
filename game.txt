@@ -1,8 +1,7 @@
 
 Project:
     Project uses python for the underlying programming language.
-    Included dependencies are python and pygame_gui. 
-    The project utilizes .venv (a python virtual environment), and for the project to run must activate the .venv 
+    Included dependencies are python
 
 Idea:
     Side scroller 2d platformer

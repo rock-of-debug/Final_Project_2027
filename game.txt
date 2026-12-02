@@ -1,9 +1,17 @@
 
+Project:
+    Project uses python for the underlying programming language.
+    Included dependencies are python and pygame_gui. 
+    The project utilizes .venv (a python virtual environment), and for the project to run must activate the .venv 
+
 Idea:
     Side scroller 2d platformer
-    Simple "endless" mechanic where jumping is required and gaps are created between spacing in the map.
+    
+    Objective: Jumping is required and gaps are created between spacing in the map. The player also avoids enemies throughout the level.
 
-    Game is speed based, you must run and maintaining the speed until you lose.
+    Every level completed you can access the shop (like in Super Mario), for power ups and upgrades.
+    
+    Speed is key, you must run and maintaining the speed until you complete the level.
     As the game progresses the minimum speed is increased and requires the player to make more percise movements to stay alive.
 
 Explaination:

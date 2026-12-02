@@ -10,10 +10,10 @@
 import pygame
 import pygame_gui
 
-from src.entity import EntityManager, Player
-from src.map import Map, MapObject
+from src.entity import EntityManager, Player # Elijah
+from src.map import Map, MapObject # Owen
 
-from src import settings as s
+from src import settings as s # Eliza
 
 pygame.init()
 

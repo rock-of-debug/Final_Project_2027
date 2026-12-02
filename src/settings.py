@@ -1,4 +1,8 @@
-
+"""
+    All
+    2026-12-01
+    All Constant Terms
+"""
 
 GRAVITY = 300
 AIR_DRAG = 0

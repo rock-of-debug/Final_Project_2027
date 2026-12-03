@@ -60,8 +60,13 @@ class Game:
 
 
     def update(self, dt):
+
+        # Player has died
         if self.player.health <= 0:
+            # Tells the other parts of the class/program the game has ended
             self.game_lost = True
+
+            # Continues to update the map objects
             self.map.update(self.camera_x, dt)
 
             
@@ -70,15 +75,19 @@ class Game:
 
             return
         else:
-            # Camera
+            # Changes the camera destination
             self.camera_x = pygame.math.clamp(pygame.math.lerp(self.camera_x + self.player.vel[0] / 10, self.player.rect.x, s.CAMERA_LERP_SPEED), self.player.rect.x - (self.size[0]//PIXEL_ART_SCALE/2) - 50, self.player.rect.x - self.size[0]//PIXEL_ART_SCALE/2 + 50)
 
+        # Updates the map objects
         self.map.update(self.camera_x, dt)
+
+        # Updates the entity/sprite objects
         self.entity_manager.update(self.map.objects, dt)
 
         if self.player.rect.y > self.size[1] // PIXEL_ART_SCALE:
+            # Make the player velocity upwards, to push the character from the oppsoite direction of the ground
             self.player.vel[1] = -s.JUMP_SPEED * 1.75
-            self.player.health -= s.PLAYER_DAMAGE
+            self.player.health -= s.PLAYER_DAMAGE_BY_FALLING
 
 
     def draw(self):

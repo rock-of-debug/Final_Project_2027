@@ -35,5 +35,3 @@ class UI_Manager:
         for element in elements:
             element.draw(surface)
             self._draw(element.children, surface)
-
-

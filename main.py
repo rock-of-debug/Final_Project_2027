@@ -31,7 +31,6 @@ class Game:
         self.fps = 60
         self.running = True
 
-
         self.game_lost = False
 
         self.camera_x = 0

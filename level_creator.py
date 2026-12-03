@@ -62,25 +62,30 @@ class Editor:
         mouse_pos = (pygame.mouse.get_pos()[0] + self.camera_pos[0], pygame.mouse.get_pos()[1] + self.camera_pos[1])
 
         if (mouse_down[0] or mouse_down[2]) and self.current_object_held == None:
-
+            current_sprite = None
             for obj in self.objects.sprites():
                 if obj.rect.collidepoint(mouse_pos):
-                    self.current_object_held = obj
-                    break
-
+                    current_sprite = obj
+                    
+            self.current_object_held = current_sprite
+            
             if self.current_object_held == None:
                 for enemy in self.objects.sprites():
                     if enemy.rect.collidepoint(mouse_pos):
-                        self.current_object_held = enemy
-                        break
+                        current_sprite = enemy
+                        
+                self.current_object_held = current_sprite
+            
 
-        elif mouse_down[0] and self.current_object_held != None:
+
+        if mouse_down[0] and self.current_object_held != None:
             self.current_object_held.rect.x = mouse_pos[0]
             self.current_object_held.rect.y = mouse_pos[1]
 
-        elif mouse_down[1] and self.current_object_held != None:
+        elif mouse_down[2] and self.current_object_held != None:
             size = (mouse_pos[0] - self.current_object_held.rect.x, mouse_pos[1] - self.current_object_held.rect.y)
             self.current_object_held.apply_new_size(size)
+            
         else:
             self.current_object_held = None
 
@@ -106,6 +111,8 @@ class SpriteObject(pygame.sprite.Sprite):
 
     def apply_new_size(self, size):
         size = (pygame.math.clamp(size[0], 1, 100000), pygame.math.clamp(size[1], 1, 100000))
+        self.rect.w = size[0]
+        self.rect.h = size[1]
         self.image = pygame.transform.scale(self.default_image, size)
 
 
@@ -219,7 +226,6 @@ while running:
     elif STATE.lower() == "edit":
         editor.update(dt)
 
-    print(pygame.mouse.get_pressed())
 
     screen.fill((255,255,255)) 
 

@@ -36,13 +36,56 @@ class Editor:
 
         self.start_position = [0, 0]
 
+        self.speed = 20
         self.camera_pos = [0, 0]
+        self.current_object_held = None
 
     def start_new_edit(self):
         for e in self.sprite_container:
             name = self.sprite_container[e]["name"]
             img_path = self.sprite_container[e]["image_path"]
             self.images[name] = pygame.image.load(img_path)
+
+    def update(self, dt):
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_w]:
+            self.camera_pos[1] -= self.speed
+        if keys[pygame.K_s]:
+            self.camera_pos[1] += self.speed
+            
+        if keys[pygame.K_a]:
+            self.camera_pos[0] -= self.speed
+        if keys[pygame.K_d]:
+            self.camera_pos[0] += self.speed
+
+        mouse_down = pygame.mouse.get_pressed()
+        mouse_pos = (pygame.mouse.get_pos()[0] + self.camera_pos[0], pygame.mouse.get_pos()[1] + self.camera_pos[1])
+
+        if (mouse_down[0] or mouse_down[2]) and self.current_object_held == None:
+
+            for obj in self.objects.sprites():
+                if obj.rect.collidepoint(mouse_pos):
+                    self.current_object_held = obj
+                    break
+
+            if self.current_object_held == None:
+                for enemy in self.objects.sprites():
+                    if enemy.rect.collidepoint(mouse_pos):
+                        self.current_object_held = enemy
+                        break
+
+        elif mouse_down[0] and self.current_object_held != None:
+            self.current_object_held.rect.x = mouse_pos[0]
+            self.current_object_held.rect.y = mouse_pos[1]
+
+        elif mouse_down[1] and self.current_object_held != None:
+            size = (mouse_pos[0] - self.current_object_held.rect.x, mouse_pos[1] - self.current_object_held.rect.y)
+            self.current_object_held.apply_new_size(size)
+        else:
+            self.current_object_held = None
+
+        
+            
 
     def draw(self, surface):
         for obj in self.objects.sprites():
@@ -58,9 +101,12 @@ class SpriteObject(pygame.sprite.Sprite):
     def __init__(self, rect, img):
         super().__init__()
         self.rect = rect
+        self.default_image = img
         self.image = img
 
-
+    def apply_new_size(self, size):
+        size = (pygame.math.clamp(size[0], 1, 100000), pygame.math.clamp(size[1], 1, 100000))
+        self.image = pygame.transform.scale(self.default_image, size)
 
 
 
@@ -171,8 +217,9 @@ while running:
     if STATE.lower() == "menu":
         pass
     elif STATE.lower() == "edit":
-        pass
+        editor.update(dt)
 
+    print(pygame.mouse.get_pressed())
 
     screen.fill((255,255,255)) 
 

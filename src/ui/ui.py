@@ -10,7 +10,7 @@ class UI_Manager:
     font = None
 
     def __init__(self):
-        UI_Manager.font = pygame.Font()
+        UI_Manager.font = pygame.font.Font()
         self.elements = []
 
     def clear(self):

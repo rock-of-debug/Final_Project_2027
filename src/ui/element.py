@@ -64,7 +64,7 @@ class Button_Shape(Element):
         
     def update(self, dt):
         mouse_pos = pygame.mouse.get_pos()
-        if self.rect.collidepoint(mouse_pos[0], mouse_pos[1]) and pygame.mouse.get_just_released()[0]:
+        if self.rect.collidepoint(mouse_pos[0], mouse_pos[1]) and pygame.mouse.get_pressed()[0]:
             self.callback()
     
     def draw(self, surface):

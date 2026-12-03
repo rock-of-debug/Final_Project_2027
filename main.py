@@ -26,7 +26,7 @@ class Game:
         self.screen = pygame.surface.Surface([self.size[0]//PIXEL_ART_SCALE, self.size[1]//PIXEL_ART_SCALE])
         pygame.display.set_caption("Elijah Poster")
 
-        self.font = pygame.Font()
+        self.font = pygame.font.Font()
         self.clock = pygame.time.Clock()
         self.fps = 60
         self.running = True
@@ -41,8 +41,6 @@ class Game:
         self.entity_manager.entity_group.add(self.player)
 
         self.map = Map()
-
-        self.font = pygame.Font()
 
     def run(self):
         while self.running:

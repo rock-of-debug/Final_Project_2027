@@ -15,7 +15,16 @@ SCREEN_HEIGHT = 600
 FPS = 60
 TITLE = "Level Editor"
 
+screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+pygame.display.set_caption(TITLE)
+clock = pygame.time.Clock()
+
+running = True
+
 STATE = "Menu"
+
+ui_manager = UI_Manager()
+editor = None
 
 def menu(): ...
 def editing(): ...
@@ -39,6 +48,9 @@ class Editor:
         self.speed = 20
         self.camera_pos = [0, 0]
         self.current_object_held = None
+        
+        self.inspect_object = None
+        self.ui_inspect_object = None
 
     def start_new_edit(self):
         for e in self.sprite_container:
@@ -47,6 +59,8 @@ class Editor:
             self.images[name] = pygame.image.load(img_path)
 
     def update(self, dt):
+        global ui_manager
+        
         keys = pygame.key.get_pressed()
         if keys[pygame.K_w]:
             self.camera_pos[1] -= self.speed
@@ -61,8 +75,15 @@ class Editor:
         mouse_down = pygame.mouse.get_pressed()
         mouse_pos = (pygame.mouse.get_pos()[0] + self.camera_pos[0], pygame.mouse.get_pos()[1] + self.camera_pos[1])
 
-        if (mouse_down[0] or mouse_down[2]) and self.current_object_held == None:
+        if (mouse_down[0] or mouse_down[1] or mouse_down[2]) and self.current_object_held == None:
             current_sprite = None
+
+            # Removes UI Element for the Inspect Object
+            if self.ui_inspect_object:
+                for u, i in ui_manager.elements:
+                    if u == self.ui_inspet_object:
+                        ui_manager.elements.pop(i)
+            
             for obj in self.objects.sprites():
                 if obj.rect.collidepoint(mouse_pos):
                     current_sprite = obj
@@ -74,20 +95,35 @@ class Editor:
                     if enemy.rect.collidepoint(mouse_pos):
                         current_sprite = enemy
                         
-                self.current_object_held = current_sprite
+            self.current_object_held = current_sprite    
+            self.inspect_object = None
             
 
-
+        # Move Object
         if mouse_down[0] and self.current_object_held != None:
             self.current_object_held.rect.x = mouse_pos[0]
             self.current_object_held.rect.y = mouse_pos[1]
 
+        # Resize Object
         elif mouse_down[2] and self.current_object_held != None:
             size = (mouse_pos[0] - self.current_object_held.rect.x, mouse_pos[1] - self.current_object_held.rect.y)
             self.current_object_held.apply_new_size(size)
-            
+
+        # Inspect Object
+        elif mouse_down[1] and self.current_object_held != None and self.ui_inspect_object == None:
+            self.inspect_object = self.current_object_held
+
+            self.ui_inspect_object = Button_Shape((50, 200), (75, 50), (255, 0, 0), (0, 255, 0), self.increment_inspect_type)
+            ui_manager.elements.append(self.ui_inspect_object)
+
+        # If Inspecting Exit Early
+        elif self.inspect_object != None:
+            pass
+
+        # If Nothing Leave
         else:
             self.current_object_held = None
+            self.inspect_object = None
 
         
             
@@ -100,14 +136,24 @@ class Editor:
             surface.blit(ent.image, [ent.rect.x - self.camera_pos[0], ent.rect.y - self.camera_pos[1]])
 
 
+    def increment_inspect_type(self):
+        if self.inspect_object:
+            for i in self.sprite_container:
+                if self.sprite_container[i] == self.inspect_object.name:
+                    self.inspect_object.default_image = self.images[self.sprite_container[(i + 1) % len(self.sprite_container)]["name"]]
+                    self.inspect_object.apply_new_size((self.inspect_object.rect.w, self.inspect_object.rect.h))
+                
+
 
 
 class SpriteObject(pygame.sprite.Sprite):
-    def __init__(self, rect, img):
+    def __init__(self, rect, img, name=""):
         super().__init__()
         self.rect = rect
         self.default_image = img
         self.image = img
+
+        self.name = name
 
     def apply_new_size(self, size):
         size = (pygame.math.clamp(size[0], 1, 100000), pygame.math.clamp(size[1], 1, 100000))
@@ -137,21 +183,6 @@ def get_editor_setup() -> Editor:
         }
 
     return editor
-
-
-
-
-
-screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-pygame.display.set_caption(TITLE)
-clock = pygame.time.Clock()
-
-running = True
-
-ui_manager = UI_Manager()
-editor = Editor()
-
-
 
 
 
@@ -195,8 +226,8 @@ def editing():
         global editor
         mouse_pos = pygame.mouse.get_pos()
         img = editor.images[editor.sprite_container[0]["name"]]
-        editor.objects.add(SpriteObject(pygame.Rect(mouse_pos[0] + editor.camera_pos[0], mouse_pos[1] + editor.camera_pos[1], img.get_width(), img.get_height()), img))
-
+        editor.objects.add(SpriteObject(pygame.Rect(mouse_pos[0] + editor.camera_pos[0], mouse_pos[1] + editor.camera_pos[1], img.get_width(), img.get_height()), img), editor.sprite_container[0]["name"])
+        
     ui_manager.clear()
     add_object_button = Button_Shape([15, 50], [75, 50], "Add Object", (255, 0, 0), (0, 255, 0), add_object)
     

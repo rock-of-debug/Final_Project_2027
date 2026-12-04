@@ -53,6 +53,8 @@ class Button_Shape(Element):
 
         self.text = text
 
+        self.clicked = False
+
     @property
     def text(self):
         return self._text
@@ -64,8 +66,13 @@ class Button_Shape(Element):
         
     def update(self, dt):
         mouse_pos = pygame.mouse.get_pos()
-        if self.rect.collidepoint(mouse_pos[0], mouse_pos[1]) and pygame.mouse.get_pressed()[0]:
+        mouse_down = pygame.mouse.get_pressed()[0]
+        if self.rect.collidepoint(mouse_pos[0], mouse_pos[1]) and mouse_down and not self.clicked:
             self.callback()
+        
+        if mouse_down: self.clicked = True
+        else: self.clicked = False
+            
     
     def draw(self, surface):
         mouse_pos = pygame.mouse.get_pos()

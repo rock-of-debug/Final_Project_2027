@@ -75,28 +75,41 @@ class Editor:
         mouse_down = pygame.mouse.get_pressed()
         mouse_pos = (pygame.mouse.get_pos()[0] + self.camera_pos[0], pygame.mouse.get_pos()[1] + self.camera_pos[1])
 
-        if (mouse_down[0] or mouse_down[1] or mouse_down[2]) and self.current_object_held == None:
-            current_sprite = None
+        if mouse_down[1]:
+            self.current_object_held = None
+        elif (mouse_down[0] or mouse_down[2]) and self.ui_inspect_object:
+            self.current_object_held = None
 
-            # Removes UI Element for the Inspect Object
-            if self.ui_inspect_object:
-                for u, i in ui_manager.elements:
-                    if u == self.ui_inspet_object:
-                        ui_manager.elements.pop(i)
+        if (
+            (mouse_down[0] or mouse_down[1] or mouse_down[2]) and self.current_object_held == None
+            ):
+            current_sprite = None
+            
             
             for obj in self.objects.sprites():
                 if obj.rect.collidepoint(mouse_pos):
                     current_sprite = obj
-                    
-            self.current_object_held = current_sprite
-            
-            if self.current_object_held == None:
+                
+            if current_sprite == None:
                 for enemy in self.objects.sprites():
                     if enemy.rect.collidepoint(mouse_pos):
                         current_sprite = enemy
-                        
-            self.current_object_held = current_sprite    
-            self.inspect_object = None
+
+            
+            if (self.ui_inspect_object != None and not self.ui_inspect_object.clicked):
+                if (current_sprite == None):
+                    # Removes UI Element for the Inspect Object
+                    if self.ui_inspect_object:
+                        for i, u in enumerate(ui_manager.elements):
+                            if u == self.ui_inspect_object:
+                                ui_manager.elements.pop(i)
+                        self.ui_inspect_object = None
+                        self.inspect_object = None
+                    self.inspect_object = None
+                self.current_object_held = current_sprite    
+            else:
+                self.current_object_held = current_sprite    
+                
             
 
         # Move Object
@@ -113,7 +126,7 @@ class Editor:
         elif mouse_down[1] and self.current_object_held != None and self.ui_inspect_object == None:
             self.inspect_object = self.current_object_held
 
-            self.ui_inspect_object = Button_Shape((50, 200), (75, 50), (255, 0, 0), (0, 255, 0), self.increment_inspect_type)
+            self.ui_inspect_object = Button_Shape((15, 150), (75, 50), "Increment Inspect", (255, 0, 0), (0, 255, 0), self.increment_inspect_type)
             ui_manager.elements.append(self.ui_inspect_object)
 
         # If Inspecting Exit Early
@@ -226,7 +239,7 @@ def editing():
         global editor
         mouse_pos = pygame.mouse.get_pos()
         img = editor.images[editor.sprite_container[0]["name"]]
-        editor.objects.add(SpriteObject(pygame.Rect(mouse_pos[0] + editor.camera_pos[0], mouse_pos[1] + editor.camera_pos[1], img.get_width(), img.get_height()), img), editor.sprite_container[0]["name"])
+        editor.objects.add(SpriteObject(pygame.Rect(mouse_pos[0] + editor.camera_pos[0], mouse_pos[1] + editor.camera_pos[1], img.get_width(), img.get_height()), img, editor.sprite_container[0]["name"]))
         
     ui_manager.clear()
     add_object_button = Button_Shape([15, 50], [75, 50], "Add Object", (255, 0, 0), (0, 255, 0), add_object)
